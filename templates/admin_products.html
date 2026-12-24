@@ -1,0 +1,150 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Products | ShopEase{% endblock %}
+
+{% block content %}
+
+<section class="products-section">
+
+    <h1>Manage Products</h1>
+
+    <div style="margin: 20px 0; display: flex; gap: 12px; flex-wrap: wrap;">
+
+        <a href="{{ url_for('admin_add_product') }}"
+           style="background: #6352df; color: white; padding: 14px 20px;
+                  text-decoration: none; border-radius: 10px;
+                  font-weight: bold; display: inline-block;">
+            + Add New Product
+        </a>
+
+        <a href="{{ url_for('admin_dashboard') }}"
+           style="background: #263449; color: white; padding: 14px 20px;
+                  text-decoration: none; border-radius: 10px;
+                  font-weight: bold; display: inline-block;">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <p class="auth-message">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div style="overflow-x: auto;">
+
+        <table style="width: 100%; border-collapse: collapse;">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Image</th>
+                    <th>Product Name</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for product in products %}
+
+                <tr>
+
+                    <td>{{ product.id }}</td>
+
+                    <td>
+                        <img
+                            src="{{ url_for('static', filename='images/' + product.image) }}"
+                            alt="{{ product.name }}"
+                            style="width: 85px; height: 85px;
+                                   object-fit: contain; border-radius: 8px;">
+                    </td>
+
+                    <td>{{ product.name }}</td>
+
+                    <td>{{ product.category }}</td>
+
+                    <td>₹{{ product.price }}</td>
+                    <td>
+                        {% if product.stock > 0 %}
+                            <span style="color: green; font-weight: bold;">
+                                {{ product.stock }}
+                            </span>
+                    {% else %}
+                        <span style="color: red; font-weight: bold;">
+                            Out of Stock
+                        </span>
+                    {% endif %}
+                    </td>
+
+                    <td>
+                        {% if product.is_active %}
+                            <span style="color: green; font-weight: bold;">
+                                Active
+                            </span>
+                        {% else %}
+                            <span style="color: red; font-weight: bold;">
+                                Inactive
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td style="white-space: nowrap;">
+
+                        <a href="{{ url_for('admin_edit_product', product_id=product.id) }}"
+                           style="background: #2878d0; color: white;
+                                  padding: 9px 14px; text-decoration: none;
+                                  border-radius: 6px; display: inline-block;
+                                  margin: 3px;">
+                            Edit
+                        </a>
+
+                        {% if product.is_active %}
+
+                        <form
+                            method="POST"
+                            action="{{ url_for('admin_deactivate_product', product_id=product.id) }}"
+                            style="display: inline;"
+                            onsubmit="return confirm('Are you sure you want to deactivate this product?');">
+
+                            <button type="submit"
+                                style="background: #dc3545; color: white;
+                                       border: none; padding: 9px 12px;
+                                       border-radius: 6px; cursor: pointer;
+                                       margin: 3px;">
+                                Deactivate
+                            </button>
+
+                        </form>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="8">No products found.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% endblock %}

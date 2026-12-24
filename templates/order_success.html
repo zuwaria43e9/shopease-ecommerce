@@ -1,0 +1,61 @@
+```html
+{% extends "base.html" %}
+
+{% block title %}Order Confirmed | ShopEase{% endblock %}
+
+{% block content %}
+
+<section class="auth-container">
+    <div class="auth-card">
+
+        <h1 style="color:green;">Order Placed Successfully!</h1>
+
+        <p>Thank you for shopping with ShopEase.</p>
+
+        <h3>Your Order Number: #{{ order_id }}</h3>
+
+        <hr>
+
+        <h3>Payment Summary</h3>
+
+        <p>
+            Coupon Code:
+            {% if order.coupon_code %}
+                <strong>{{ order.coupon_code }}</strong>
+            {% else %}
+                No coupon applied
+            {% endif %}
+        </p>
+
+        <p>
+            Discount Amount:
+            ₹{{ "%.2f"|format(order.discount_amount) }}
+        </p>
+
+        <h3>
+            Final Amount:
+            ₹{{ "%.2f"|format(order.total_amount) }}
+        </h3>
+
+        <hr>
+
+        <p>
+            Your order has been received successfully.
+            You can check its status in My Orders.
+        </p>
+
+        <a href="{{ url_for('my_orders') }}">
+            View My Orders
+        </a>
+
+        <br><br>
+
+        <a href="{{ url_for('product_list') }}">
+            Continue Shopping
+        </a>
+
+    </div>
+</section>
+
+{% endblock %}
+```

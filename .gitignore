@@ -1,0 +1,19 @@
+﻿venv/
+.venv/
+__pycache__/
+*.pyc
+.env
+.DS_Store
+
+app_backup.py
+app_backup_*.py
+app_before_*.py
+
+test_db.py
+*.db
+*.sqlite
+*.sqlite3
+
+# Backup files
+*_backup*
+*before_*

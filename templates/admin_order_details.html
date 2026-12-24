@@ -1,0 +1,153 @@
+
+{% extends "base.html" %}
+
+{% block title %}Order Details | ShopEase{% endblock %}
+
+{% block content %}
+
+<section class="products-section">
+
+    <h1>Order Details</h1>
+
+    <!-- ORDER INFORMATION -->
+
+    <div class="order-details-card">
+
+        <h2>Order #{{ order.id }}</h2>
+
+        <div class="order-details-info">
+
+            <div class="order-info-box">
+                <p><strong>Customer</strong></p>
+                <p>{{ order.customer_name }}</p>
+            </div>
+
+            <div class="order-info-box">
+                <p><strong>Order Date</strong></p>
+                <p>{{ order.created_at }}</p>
+            </div>
+
+            <div class="order-info-box">
+                <p><strong>Order Status</strong></p>
+
+                <span class="order-details-status status-{{ order.order_status|lower }}">
+                    {{ order.order_status }}
+                </span>
+            </div>
+
+            <div class="order-info-box">
+                <p><strong>Total Amount</strong></p>
+                <p>₹{{ "%.2f"|format(order.total_amount) }}</p>
+            </div>
+
+            <!-- UPDATE ORDER STATUS -->
+
+            <div class="order-info-box">
+
+                <p><strong>Update Order Status</strong></p>
+
+                <form method="POST"
+                      action="{{ url_for('admin_update_order_status', order_id=order.id) }}"
+                      class="order-status-form">
+
+                    <select name="order_status" required>
+
+                        <option value="Pending"
+                            {% if order.order_status == "Pending" %}selected{% endif %}>
+                            Pending
+                        </option>
+
+                        <option value="Processing"
+                            {% if order.order_status == "Processing" %}selected{% endif %}>
+                            Processing
+                        </option>
+
+                        <option value="Shipped"
+                            {% if order.order_status == "Shipped" %}selected{% endif %}>
+                            Shipped
+                        </option>
+
+                        <option value="Delivered"
+                            {% if order.order_status == "Delivered" %}selected{% endif %}>
+                            Delivered
+                        </option>
+
+                        <option value="Cancelled"
+                            {% if order.order_status == "Cancelled" %}selected{% endif %}>
+                            Cancelled
+                        </option>
+
+                    </select>
+
+                    <button type="submit" class="add-cart-btn">
+                        Update Status
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- PURCHASED PRODUCTS -->
+
+    <h2 class="order-products-heading">Purchased Products</h2>
+
+    <div class="recent-orders-table-wrapper">
+
+        <table class="recent-orders-table">
+
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Unit Price</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item in order_items %}
+
+                <tr>
+                    <td>{{ item.product_name }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>₹{{ "%.2f"|format(item.unit_price) }}</td>
+                    <td>₹{{ "%.2f"|format(item.subtotal) }}</td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="4">No products found.</td>
+                </tr>
+
+                {% endfor %}
+
+                {% if order_items %}
+                <tr class="order-total-row">
+                    <td colspan="3">Total Amount</td>
+                    <td>₹{{ "%.2f"|format(order.total_amount) }}</td>
+                </tr>
+                {% endif %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+    <a href="{{ url_for('generate_invoice', order_id=order.id) }}"
+        class="add-cart-btn">
+        Download PDF Invoice
+    </a>
+
+    <a href="{{ url_for('admin_orders') }}" class="add-cart-btn">
+        Back to All Orders
+    </a>
+
+</section>
+
+{% endblock %}

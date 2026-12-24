@@ -1,0 +1,320 @@
+
+{% extends "base.html" %}
+
+{% block title %}Sales Analytics | ShopEase{% endblock %}
+
+{% block content %}
+
+<section class="products-section analytics-section">
+
+    
+<div class="analytics-header">
+    <div>
+        <h1>Sales Analytics Dashboard</h1>
+        <p>Monitor your ShopEase business performance.</p>
+    </div>
+
+    <div>
+        <a href="{{ url_for('export_sales') }}" class="add-cart-btn">
+            Download Sales CSV
+        </a>
+
+        <a href="{{ url_for('admin_dashboard') }}" class="add-cart-btn">
+            &#8592; Back to Admin Dashboard
+        </a>
+    </div>
+</div>
+
+
+    <!-- SUMMARY CARDS -->
+    <div class="product-grid analytics-summary">
+
+        <div class="product-card">
+            <div class="product-info">
+                <h3>Total Revenue</h3>
+                <h2>&#8377;{{ "%.2f"|format(total_revenue|float) }}</h2>
+            </div>
+        </div>
+
+        <div class="product-card">
+            <div class="product-info">
+                <h3>Total Orders</h3>
+                <h2>{{ total_orders }}</h2>
+            </div>
+        </div>
+
+        <div class="product-card">
+            <div class="product-info">
+                <h3>Total Customers</h3>
+                <h2>{{ total_customers }}</h2>
+            </div>
+        </div>
+
+    </div>
+    
+<!-- SALES CHARTS -->
+<div class="analytics-grid">
+
+    <!-- MONTHLY REVENUE CHART -->
+    <div class="analytics-card">
+        <h2>Monthly Revenue</h2>
+        <canvas id="monthlySalesChart"></canvas>
+    </div>
+
+    <!-- DAILY REVENUE CHART -->
+    <div class="analytics-card">
+        <h2>Daily Revenue (Last 30 Days)</h2>
+        <canvas id="dailySalesChart"></canvas>
+    </div>
+
+    <!-- ORDER STATUS CHART -->
+    <div class="analytics-card">
+        <h2>Order Status Overview</h2>
+        <canvas id="orderStatusChart"></canvas>
+    </div>
+    
+    <!-- TOP 5 BEST-SELLING PRODUCTS CHART -->
+    <div class="analytics-card">
+        <h2>Top 5 Best-Selling Products</h2>
+        <canvas id="bestSellingProductsChart"></canvas>
+    </div>
+
+
+</div>
+
+
+    <!-- ANALYTICS TABLES -->
+    <div class="analytics-grid">
+
+        <!-- MONTHLY SALES -->
+        <div class="analytics-card">
+            <h2>Monthly Sales</h2>
+
+            <div class="analytics-table-wrapper">
+                <table class="analytics-table">
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Revenue</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for sale in monthly_sales %}
+                        <tr>
+                            <td>{{ sale.month }}</td>
+                            <td>&#8377;{{ "%.2f"|format(sale.revenue|float) }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="2" class="empty-message">
+                                No monthly sales available.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- DAILY SALES -->
+        <div class="analytics-card">
+            <h2>Daily Sales (Last 30 Days)</h2>
+
+            <div class="analytics-table-wrapper">
+                <table class="analytics-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Revenue</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for sale in daily_sales %}
+                        <tr>
+                            <td>{{ sale.day }}</td>
+                            <td>&#8377;{{ "%.2f"|format(sale.revenue|float) }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="2" class="empty-message">
+                                No daily sales available.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- BEST SELLING PRODUCTS -->
+        <div class="analytics-card">
+            <h2>Top 5 Best-Selling Products</h2>
+
+            <div class="analytics-table-wrapper">
+                <table class="analytics-table">
+                    <thead>
+                        <tr>
+                            <th>Product Name</th>
+                            <th>Quantity Sold</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for product in best_selling_products %}
+                        <tr>
+                            <td>{{ product.product_name }}</td>
+                            <td>{{ product.total_sold }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="2" class="empty-message">
+                                No product sales available.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ORDER STATUS -->
+        <div class="analytics-card">
+            <h2>Order Status Statistics</h2>
+
+            <div class="analytics-table-wrapper">
+                <table class="analytics-table">
+                    <thead>
+                        <tr>
+                            <th>Order Status</th>
+                            <th>Total Orders</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for status in order_statuses %}
+                        <tr>
+                            <td>{{ status.order_status }}</td>
+                            <td>{{ status.total }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="2" class="empty-message">
+                                No order statistics available.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // Monthly Revenue Chart
+    new Chart(document.getElementById("monthlySalesChart"), {
+        type: "bar",
+        data: {
+            labels: {{ monthly_chart_labels | tojson }},
+            datasets: [{
+                label: "Revenue (₹)",
+                data: {{ monthly_chart_values | tojson }},
+                backgroundColor: "rgba(54, 162, 235, 0.7)",
+                borderColor: "rgb(54, 162, 235)",
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    // Daily Revenue Chart
+    new Chart(document.getElementById("dailySalesChart"), {
+        type: "line",
+        data: {
+            labels: {{ daily_chart_labels | tojson }},
+            datasets: [{
+                label: "Daily Revenue (₹)",
+                data: {{ daily_chart_values | tojson }},
+                borderColor: "rgb(255, 99, 132)",
+                backgroundColor: "rgba(255, 99, 132, 0.2)",
+                fill: true,
+                tension: 0.3
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    // Order Status Doughnut Chart
+    new Chart(document.getElementById("orderStatusChart"), {
+        type: "doughnut",
+        data: {
+            labels: {{ status_chart_labels | tojson }},
+            datasets: [{
+                label: "Orders",
+                data: {{ status_chart_values | tojson }},
+                backgroundColor: [
+                    "#ffc107",
+                    "#17a2b8",
+                    "#007bff",
+                    "#28a745",
+                    "#dc3545"
+                ]
+            }]
+        },
+        options: {
+            responsive: true
+        }
+    });
+
+    // Top 5 Best-Selling Products Chart
+    new Chart(document.getElementById("bestSellingProductsChart"), {
+        type: "bar",
+        data: {
+            labels: {{ product_chart_labels | tojson }},
+            datasets: [{
+                label: "Quantity Sold",
+                data: {{ product_chart_values | tojson }},
+                backgroundColor: "rgba(75, 192, 192, 0.7)",
+                borderColor: "rgb(75, 192, 192)",
+                borderWidth: 1
+            }]
+        },
+        options: {
+            indexAxis: "y",
+            responsive: true,
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+        }
+    });
+
+</script>
+
+{% endblock %}
+

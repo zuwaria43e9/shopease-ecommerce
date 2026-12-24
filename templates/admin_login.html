@@ -1,0 +1,47 @@
+
+{% extends "base.html" %}
+
+{% block title %}Admin Login | ShopEase{% endblock %}
+
+{% block content %}
+
+<section class="auth-container">
+    <div class="auth-card">
+
+        <h1>ShopEase Admin</h1>
+        <p>Sign in to your administration panel.</p>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <p class="auth-message">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('admin_login') }}">
+
+            <label>Admin Email</label>
+            <input
+                type="email"
+                name="email"
+                placeholder="Enter admin email"
+                required
+            >
+
+            <label>Password</label>
+            <input
+                type="password"
+                name="password"
+                placeholder="Enter admin password"
+                required
+            >
+
+            <button type="submit">Admin Login</button>
+
+        </form>
+
+    </div>
+</section>
+
+{% endblock %}

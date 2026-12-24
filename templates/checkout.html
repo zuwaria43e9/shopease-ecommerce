@@ -1,0 +1,86 @@
+
+{% extends "base.html" %}
+
+{% block title %}Checkout | ShopEase{% endblock %}
+
+{% block content %}
+
+<section class="auth-container">
+    <div class="auth-card" style="max-width:650px;">
+
+        <h1>Checkout</h1>
+        <p>Enter your delivery details to place your order.</p>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <p class="auth-message">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <h3>Order Summary</h3>
+
+        {% for item in cart_items %}
+            <p>
+                {{ item.name }} × {{ item.quantity }}
+                — ₹{{ "%.2f"|format(item.subtotal) }}
+            </p>
+        {% endfor %}
+
+        <h3>Subtotal: ₹{{ "%.2f"|format(total) }}</h3>
+
+        <form action="{{ url_for('checkout') }}" method="POST">
+
+            <label>Coupon Code</label>
+            <input
+                type="text"
+                name="coupon_code"
+                placeholder="Enter coupon code (e.g. SAVE10)"
+            >
+        <p>Use SAVE10 to get 10% off!</p>
+
+        <hr>
+
+            <label>Customer Name</label>
+            <input
+                type="text"
+                name="customer_name"
+                value="{{ session.get('user_name', '') }}"
+                required
+            >
+
+            <label>Phone Number</label>
+            <input
+                type="tel"
+                name="phone"
+                pattern="[0-9]{10}"
+                maxlength="10"
+                minlength="10"
+                placeholder="Enter 10-digit phone number"
+                required
+            >
+
+            <label>Delivery Address</label>
+            <textarea
+                name="delivery_address"
+                placeholder="Enter your complete delivery address"
+                rows="4"
+                required
+            ></textarea>
+
+            <label>Payment Method</label>
+            <input
+                type="text"
+                value="Cash on Delivery"
+                readonly
+            >
+
+            <button type="submit">Place Order</button>
+
+        </form>
+
+    </div>
+</section>
+
+{% endblock %}

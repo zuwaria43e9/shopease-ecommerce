@@ -1,0 +1,181 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Orders | ShopEase{% endblock %}
+
+{% block content %}
+
+<section class="products-section">
+
+    <h1>Manage Customer Orders</h1>
+
+    <!-- Back to Dashboard -->
+    <div style="margin: 20px 0;">
+        <a href="{{ url_for('admin_dashboard') }}"
+           style="background:#263449;
+                  color:white;
+                  padding:12px 18px;
+                  text-decoration:none;
+                  border-radius:8px;
+                  display:inline-block;
+                  font-weight:bold;">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <p class="auth-message">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Customer Orders -->
+    {% for order in orders %}
+
+    <div style="background:white;
+                padding:20px;
+                margin:20px 0;
+                border-radius:12px;
+                box-shadow:0 2px 8px #ddd;">
+
+        <h2>Order #{{ order.id }}</h2>
+
+        <hr>
+
+        <!-- Customer Details -->
+        <h3>Customer Details</h3>
+
+        <p><strong>Customer Name:</strong>
+            {{ order.customer_name }}
+        </p>
+
+        <p><strong>Phone Number:</strong>
+            {{ order.phone }}
+        </p>
+
+        <p><strong>Delivery Address:</strong>
+            {{ order.delivery_address }}
+        </p>
+
+        <p><strong>Payment Method:</strong>
+            {{ order.payment_method }}
+        </p>
+
+        <p><strong>Order Date:</strong>
+            {{ order.created_at }}
+        </p>
+
+        <p><strong>Total Amount:</strong>
+            ₹{{ order.total_amount }}
+        </p>
+
+        <p>
+            <strong>Order Status:</strong>
+            <span style="font-weight:bold;">
+                {{ order.order_status }}
+            </span>
+        </p>
+
+        <hr>
+
+        <!-- Ordered Products -->
+        <h3>Ordered Products</h3>
+
+        <div style="overflow-x:auto;">
+
+            <table style="width:100%;border-collapse:collapse;">
+
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Unit Price</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in order["items"] %}
+
+                    <tr>
+                        <td>{{ item.product_name }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>₹{{ item.unit_price }}</td>
+                        <td>₹{{ item.subtotal }}</td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="4">No products found for this order.</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <hr>
+
+        <!-- Update Order Status -->
+        <h3>Update Order Status</h3>
+
+        <form method="POST"
+              action="{{ url_for('admin_update_order_status', order_id=order.id) }}">
+
+            <select name="order_status" required
+                    style="padding:10px;border-radius:6px;">
+
+                {% for status in ['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'] %}
+
+                <option value="{{ status }}"
+                    {% if order.order_status == status %}selected{% endif %}>
+                    {{ status }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+            <button type="submit"
+                    style="background:#6352df;
+                           color:white;
+                           border:none;
+                           padding:10px 16px;
+                           border-radius:6px;
+                           cursor:pointer;
+                           margin-left:8px;
+                           font-weight:bold;">
+                Update Status
+            </button>
+
+        </form>
+
+    </div>
+
+    {% else %}
+
+    <div style="background:white;
+                padding:30px;
+                text-align:center;
+                border-radius:12px;
+                margin-top:20px;">
+
+        <h2>No Customer Orders Found</h2>
+
+        <p>Customer orders will appear here after checkout.</p>
+
+    </div>
+
+    {% endfor %}
+
+</section>
+
+{% endblock %}

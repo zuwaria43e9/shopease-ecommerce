@@ -1,0 +1,136 @@
+
+{% extends "base.html" %}
+
+{% block title %}Shopping Cart | ShopEase{% endblock %}
+
+{% block content %}
+
+<section class="cart-section">
+
+    <div class="cart-heading">
+        <h1>My Shopping Cart</h1>
+        <p>Review your selected products before checkout.</p>
+    </div>
+
+    {% if cart_items %}
+
+    <div class="cart-layout">
+
+        <div class="cart-items">
+
+            {% for item in cart_items %}
+
+            <div class="cart-item">
+
+                <div class="cart-item-image">
+                    <img
+                        src="{{ url_for('static', filename='images/' + item.image) }}"
+                        alt="{{ item.name }}"
+                    >
+                </div>
+
+                <div class="cart-item-details">
+
+                    <p class="product-category">
+                        {{ item.category }}
+                    </p>
+
+                    <h3>{{ item.name }}</h3>
+
+                    <p class="cart-item-price">
+                        &#8377;{{ "{:,.0f}".format(item.price) }}
+                    </p>
+
+                    <div class="cart-actions">
+
+                        <form
+                            action="{{ url_for('update_cart', product_id=item.id) }}"
+                            method="POST"
+                            class="quantity-form"
+                        >
+                            <button name="action" value="decrease"
+                                    type="submit">−</button>
+
+                            <span>{{ item.quantity }}</span>
+
+                            <button name="action" value="increase"
+                                    type="submit">+</button>
+                        </form>
+
+                        <form
+                            action="{{ url_for('remove_from_cart', product_id=item.id) }}"
+                            method="POST"
+                        >
+                            <button class="remove-btn" type="submit">
+                                Remove
+                            </button>
+                        </form>
+
+                    </div>
+
+                </div>
+
+                <div class="cart-item-subtotal">
+                    <strong>
+                        &#8377;{{ "{:,.0f}".format(item.subtotal) }}
+                    </strong>
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="cart-summary">
+
+            <h2>Order Summary</h2>
+
+            <div class="summary-row">
+                <span>Products</span>
+                <span>{{ cart_count }}</span>
+            </div>
+
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <span>&#8377;{{ "{:,.0f}".format(total) }}</span>
+            </div>
+
+            <div class="summary-row">
+                <span>Delivery</span>
+                <span>Free</span>
+            </div>
+
+            <hr>
+
+            <div class="summary-total">
+                <span>Total Amount</span>
+                <strong>
+                    &#8377;{{ "{:,.0f}".format(total) }}
+                </strong>
+            </div>
+
+            <a href="{{ url_for('checkout') }}" class="add-cart-btn">
+                Proceed to Checkout
+            </a>
+
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-cart">
+        <h2>Your cart is empty!</h2>
+        <p>You haven't added any products to your shopping cart yet.</p>
+
+        <a href="{{ url_for('product_list') }}">
+            Start Shopping
+        </a>
+    </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

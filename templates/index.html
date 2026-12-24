@@ -1,0 +1,127 @@
+
+{% extends "base.html" %}
+
+{% block title %}Home | ShopEase{% endblock %}
+
+{% block content %}
+
+<!-- HERO SECTION -->
+<section class="hero">
+    <div class="hero-content">
+        <span class="hero-tag">WELCOME TO SHOPEASE</span>
+
+        <h1>
+            Discover Your Perfect
+            <span>Shopping Experience</span>
+        </h1>
+
+        <p>
+            Explore amazing products, discover new collections
+            and enjoy shopping at affordable prices.
+        </p>
+
+        <a href="/products" class="shop-btn">Shop Now</a>
+    </div>
+</section>
+
+
+<!-- CATEGORY SECTION -->
+<section class="categories">
+
+    <div class="section-heading">
+        <h2>Shop by Category</h2>
+        <p>Explore products from your favourite categories.</p>
+    </div>
+
+    <div class="category-container">
+
+        <a href="/products?search=Electronics" class="category-card">
+            <span class="category-icon">📱</span>
+            <h3>Electronics</h3>
+            <p>Explore gadgets and accessories</p>
+        </a>
+
+        <a href="/products?search=Fashion" class="category-card">
+            <span class="category-icon">👟</span>
+            <h3>Fashion</h3>
+            <p>Discover your everyday style</p>
+        </a>
+
+        <a href="/products?search=Beauty" class="category-card">
+            <span class="category-icon">🧴</span>
+            <h3>Beauty</h3>
+            <p>Find your beauty essentials</p>
+        </a>
+
+        <a href="/products?search=Home" class="category-card">
+            <span class="category-icon">💡</span>
+            <h3>Home & Living</h3>
+            <p>Make your space beautiful</p>
+        </a>
+
+    </div>
+</section>
+
+
+<!-- FEATURED PRODUCTS -->
+<section class="featured">
+
+    <div class="section-heading">
+        <h2>Featured Products</h2>
+        <p>Discover our latest collections and popular products.</p>
+    </div>
+
+    <div class="product-grid">
+
+        {% for product in products %}
+
+        <div class="product-card">
+
+            <div class="product-image">
+                 <img
+                    src="{{ url_for('static', filename='images/' + product.image) }}"
+                    alt="{{ product.name }}"
+                    loading="lazy"
+                > 
+            </div>
+
+            <div class="product-info">
+
+                <p class="product-category">
+                    {{ product.category }}
+                </p>
+
+                <h3>{{ product.name }}</h3>
+
+                <p class="product-description">
+                    {{ product.description }}
+                </p>
+
+                <div class="product-bottom">
+
+                    <span class="product-price">
+                        &#8377;{{ "{:,.0f}".format(product.price) }}
+                    </span>
+
+                    <a href="/products" class="add-cart-btn">
+                        View Products
+                    </a>
+
+                </div>
+
+            </div>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="view-all-container">
+        <a href="/products" class="shop-btn">
+            View All Products
+        </a>
+    </div>
+
+</section>
+
+{% endblock %}

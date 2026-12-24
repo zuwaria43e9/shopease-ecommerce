@@ -1,0 +1,115 @@
+```html
+{% extends "base.html" %}
+
+{% block title %}Products | ShopEase{% endblock %}
+
+{% block content %}
+
+<section class="products-heading">
+    <h1>Explore Our Products</h1>
+    <p>Find the products you love at great prices.</p>
+</section>
+
+<section class="products-section">
+
+    <form class="product-search" action="{{ url_for('product_list') }}" method="GET">
+        <input
+            type="text"
+            name="search"
+            placeholder="Search products or categories..."
+            value="{{ search_query }}"
+        >
+        <button type="submit">Search</button>
+    </form>
+
+    <div class="product-count">
+        <h2>Our Products</h2>
+        <span>{{ products|length }} products found</span>
+    </div>
+
+    {% if products %}
+
+    <div class="product-grid">
+
+        {% for product in products %}
+
+        <div class="product-card">
+
+            <!-- PRODUCT IMAGE -->
+            <div class="product-image">
+                <img
+                    src="{{ url_for('static', filename='images/' + product.image) }}"
+                    alt="{{ product.name }}"
+                    loading="lazy"
+                >
+            </div>
+
+            <!-- PRODUCT DETAILS -->
+            <div class="product-info">
+
+                <p class="product-category">
+                    {{ product.category }}
+                </p>
+
+                <h3>
+                    <a href="{{ url_for('product_details', product_id=product.id) }}">
+                        {{ product.name }}
+                    </a>
+                </h3>
+
+                <p class="product-description">
+                    {{ product.description }}
+                </p>
+
+                <div class="product-bottom">
+
+                    <span class="product-price">
+                        &#8377;{{ "{:,.0f}".format(product.price) }}
+                    </span>
+
+                    <!-- ADD TO CART -->
+                    <form
+                        action="{{ url_for('add_to_cart', product_id=product.id) }}"
+                        method="POST"
+                    >
+                        <button class="add-cart-btn" type="submit">
+                            Add to Cart
+                        </button>
+                    </form>
+
+                    <!-- ADD TO WISHLIST -->
+                    {% if session.get('user_id') %}
+                    <form
+                        action="{{ url_for('add_to_wishlist', product_id=product.id) }}"
+                        method="POST"
+                    >
+                        <button class="wishlist-btn" type="submit">
+                            ❤️ Add to Wishlist
+                        </button>
+                    </form>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="no-products">
+        <h2>No products found</h2>
+        <p>Try searching with a different product name or category.</p>
+        <a href="{{ url_for('product_list') }}">View All Products</a>
+    </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
+```

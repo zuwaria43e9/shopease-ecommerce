@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}ShopEase{% endblock %}</title>
+
+    <meta name="theme-color" content="#6C3CE9">
+
+    <link rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}?v=13">
+</head>
+
+<body>
+
+    <!-- NAVIGATION HEADER -->
+
+    <header class="navbar">
+
+        <!-- LOGO -->
+        <a href="/" class="logo">
+            ShopEase<span>.</span>
+        </a>
+
+        {% if session.get('admin_id') %}
+
+        <!-- ADMIN NAVIGATION -->
+        <nav class="nav-links admin-nav">
+
+            <span class="nav-welcome">
+                Welcome, {{ session.get('admin_name') }}
+            </span>
+
+            <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+
+            <a href="{{ url_for('admin_products') }}">Products</a>
+
+            <a href="{{ url_for('admin_analytics') }}">Analytics</a>
+
+            <a href="{{ url_for('admin_logout') }}" class="nav-login">
+                Logout
+            </a>
+
+        </nav>
+
+        {% else %}
+
+        <!-- CUSTOMER SEARCH BAR -->
+        <form class="search-bar" action="/products" method="GET">
+
+            <span class="search-icon">&#8981;</span>
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Search products, categories..."
+                value="{{ request.args.get('search', '') }}"
+                aria-label="Search products"
+            >
+
+            <button type="submit">Search</button>
+
+        </form>
+
+        <!-- CUSTOMER NAVIGATION -->
+        <nav class="nav-links">
+
+            <a href="/">Home</a>
+
+            <a href="/products">Products</a>
+
+            {% if session.get('user_id') %}
+
+                <span class="nav-welcome">
+                    Welcome, {{ session.get('user_name') }}
+                </span>
+
+                <a href="{{ url_for('my_orders') }}">My Orders</a>
+
+                <a href="{{ url_for('profile') }}">My Profile</a>
+
+                <a href="{{ url_for('cart') }}">
+                    Cart ({{ cart_count }})
+                </a>
+
+                <a href="{{ url_for('wishlist') }}">❤️ Wishlist</a>
+
+                <a href="{{ url_for('logout') }}" class="nav-login">
+                    Logout
+                </a>
+
+            {% else %}
+
+                <a href="{{ url_for('login') }}" class="nav-login">
+                    Login
+                </a>
+
+                <a href="{{ url_for('register') }}">Register</a>
+
+                <a href="{{ url_for('cart') }}">
+                    Cart ({{ cart_count }})
+                </a>
+
+            {% endif %}
+
+        </nav>
+
+        {% endif %}
+
+    </header>
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        {% block content %}{% endblock %}
+
+    </main>
+
+    <!-- FOOTER -->
+
+    <footer class="site-footer">
+
+        <div class="footer-content">
+
+            <a href="/" class="footer-logo">
+                ShopEase<span>.</span>
+            </a>
+
+            <p>
+                Your one-stop destination for everyday shopping.
+            </p>
+
+            <p class="footer-copyright">
+                &copy; 2026 ShopEase. All rights reserved.
+            </p>
+
+        </div>
+
+    </footer>
+
+</body>
+</html>
+```

@@ -1,0 +1,92 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Wishlist | ShopEase{% endblock %}
+
+{% block content %}
+
+<section class="products-heading">
+    <h1>My Wishlist ❤️</h1>
+    <p>Your favourite products saved in one place.</p>
+</section>
+
+<section class="products-section">
+
+    {% if products %}
+
+    <div class="product-grid">
+
+        {% for product in products %}
+
+        <div class="product-card">
+
+            <div class="product-image">
+                <img
+                    src="{{ url_for('static', filename='images/' + product.image) }}"
+                    alt="{{ product.name }}"
+                    loading="lazy"
+                >
+            </div>
+
+            <div class="product-info">
+
+                <p class="product-category">
+                    {{ product.category }}
+                </p>
+
+                <h3>{{ product.name }}</h3>
+
+                <p class="product-description">
+                    {{ product.description }}
+                </p>
+
+                <div class="product-bottom">
+
+                    <span class="product-price">
+                        &#8377;{{ "{:,.2f}".format(product.price) }}
+                    </span>
+
+                </div>
+
+                <form
+                    action="{{ url_for('wishlist_to_cart', product_id=product.id) }}"
+                    method="POST"
+                >
+                    <button type="submit" class="add-cart-btn">
+                        Move to Cart
+                    </button>
+                </form>
+
+                <form
+                    action="{{ url_for('remove_from_wishlist', product_id=product.id) }}"
+                    method="POST"
+                >
+                    <button type="submit" class="remove-wishlist-btn">
+                        Remove from Wishlist
+                    </button>
+                </form>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="no-products">
+        <h2>Your wishlist is empty ❤️</h2>
+        <p>Explore products and save your favourites here.</p>
+
+        <a href="{{ url_for('product_list') }}">
+            Explore Products
+        </a>
+    </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,149 @@
+
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | ShopEase{% endblock %}
+
+{% block content %}
+
+<section class="products-section admin-dashboard-section">
+
+    <h1>ShopEase Admin Dashboard</h1>
+
+    <p>Welcome, {{ admin_name }}!</p>
+
+    <!-- DASHBOARD STATISTICS -->
+
+    <div class="product-grid admin-stats-grid">
+
+        <div class="product-card">
+            <div class="product-info">
+                <h3>Total Products</h3>
+                <h1>{{ total_products }}</h1>
+            </div>
+        </div>
+
+        <div class="product-card">
+            <div class="product-info">
+                <h3>Total Customers</h3>
+                <h1>{{ total_customers }}</h1>
+            </div>
+        </div>
+
+        <div class="product-card">
+            <div class="product-info">
+                <h3>Total Orders</h3>
+                <h1>{{ total_orders }}</h1>
+            </div>
+        </div>
+
+        <div class="product-card">
+            <div class="product-info">
+                <h3>Total Revenue</h3>
+                <h1>₹{{ "%.2f"|format(total_revenue) }}</h1>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- ADMIN MANAGEMENT -->
+
+    <h2 class="admin-management-heading">Admin Management</h2>
+
+    <div class="admin-management-links">
+
+        <a href="{{ url_for('admin_products') }}" class="add-cart-btn">
+            Manage Products
+        </a>
+
+        <a href="{{ url_for('admin_orders') }}" class="add-cart-btn">
+            Manage Customer Orders
+        </a>
+
+        <a href="{{ url_for('admin_customers') }}" class="add-cart-btn">
+            Manage Customers
+        </a>
+
+        <a href="{{ url_for('admin_analytics') }}" class="add-cart-btn">
+            Sales Analytics
+        </a>
+
+    </div>
+
+
+    <!-- RECENT ORDERS -->
+
+    <div class="recent-orders-section">
+
+        <h2>Recent Orders</h2>
+
+        {% if recent_orders %}
+
+        <div class="recent-orders-table-wrapper">
+
+            <table class="recent-orders-table">
+
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Order Date</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for order in recent_orders %}
+
+                    <tr>
+
+                        <td>#{{ order.id }}</td>
+
+                        <td>{{ order.customer_name }}</td>
+
+                        <td>{{ order.created_at }}</td>
+
+                        <td>
+                            ₹{{ "%.2f"|format(order.total_amount) }}
+                        </td>
+
+                        <td>
+                            <span class="order-status-badge">
+                                {{ order.order_status }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('admin_order_details', order_id=order.id) }}"
+                               class="add-cart-btn">
+                                View Details
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <p>No recent orders available.</p>
+
+        {% endif %}
+
+        <a href="{{ url_for('admin_orders') }}" class="add-cart-btn">
+            View All Orders
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

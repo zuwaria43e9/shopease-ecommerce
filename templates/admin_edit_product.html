@@ -1,0 +1,72 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit Product | ShopEase{% endblock %}
+
+{% block content %}
+<section class="auth-container">
+    <div class="auth-card">
+        <h1>Edit Product</h1>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <p class="auth-message">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST"
+              action="{{ url_for('admin_edit_product', product_id=product.id) }}">
+
+            <label>Product Name</label>
+            <input type="text" name="name"
+                   value="{{ product.name }}" required>
+
+            <label>Category</label>
+            <select name="category" required>
+                <option value="Electronics"
+                    {% if product.category == 'Electronics' %}selected{% endif %}>
+                    Electronics
+                </option>
+                <option value="Fashion"
+                    {% if product.category == 'Fashion' %}selected{% endif %}>
+                    Fashion
+                </option>
+                <option value="Beauty"
+                    {% if product.category == 'Beauty' %}selected{% endif %}>
+                    Beauty
+                </option>
+                <option value="Home & Living"
+                    {% if product.category == 'Home & Living' %}selected{% endif %}>
+                    Home & Living
+                </option>
+            </select>
+
+            <label>Price (₹)</label>
+            <input type="number" name="price"
+                   value="{{ product.price }}"
+                   min="0.01" step="0.01" required>
+             <label>Stock Quantity</label>
+             <input type="number" name="stock"
+                    value="{{ product.stock }}"
+                    min="0" step="1" required>
+            <label>Image Filename</label>
+            <input type="text" name="image"
+                   value="{{ product.image }}" required>
+
+            <label>Description</label>
+            <textarea name="description" rows="4"
+                      required>{{ product.description }}</textarea>
+
+            <button type="submit">Update Product</button>
+        </form>
+
+        <p>
+            <a href="{{ url_for('admin_products') }}">
+                Back to Manage Products
+            </a>
+        </p>
+    </div>
+</section>
+{% endblock %}

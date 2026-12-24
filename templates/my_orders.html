@@ -1,0 +1,128 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Orders | ShopEase{% endblock %}
+
+{% block content %}
+
+<section class="products-section">
+
+    <h1>My Orders</h1>
+    <p>Track and view your ShopEase purchases.</p>
+
+    {% if orders %}
+
+        {% for order in orders %}
+
+        <div class="product-card order-card"
+             style="padding:25px; margin-bottom:25px;">
+
+            <h3>Order #{{ order.id }}</h3>
+
+            <p>
+                Order Date: {{ order.created_at }}
+            </p>
+
+            <p>
+                Total Amount:
+                ₹{{ "%.2f"|format(order.total_amount) }}
+            </p>
+
+            <p>
+                Payment: {{ order.payment_method }}
+            </p>
+
+            <p>
+                Delivery Address: {{ order.delivery_address }}
+            </p>
+
+            <h3>Order Tracking</h3>
+
+            <p>
+                Current Status:
+                <strong>{{ order.order_status }}</strong>
+            </p>
+
+            {% if order.order_status == "Cancelled" %}
+
+                <p class="cancelled-status">
+                    ❌ This order has been cancelled.
+                </p>
+
+            {% else %}
+
+                <div class="tracking-progress">
+
+                    {% set steps = ["Pending", "Processing", "Shipped", "Delivered"] %}
+                    {% set current_step = steps.index(order.order_status) if order.order_status in steps else -1 %}
+
+                    {% for step in steps %}
+
+                    <div class="tracking-step
+                        {% if loop.index0 <= current_step %}completed{% endif %}">
+
+                        <div class="tracking-circle">
+                            {% if loop.index0 <= current_step %}
+                                ✓
+                            {% else %}
+                                {{ loop.index }}
+                            {% endif %}
+                        </div>
+
+                        <span>{{ step }}</span>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+            
+{% if order.order_status == "Pending" %}
+
+    <form method="POST"
+          action="{{ url_for('cancel_order', order_id=order.id) }}"
+          onsubmit="return confirm('Are you sure you want to cancel this order?');">
+
+        <button type="submit" class="cancel-order-btn">
+            Cancel Order
+        </button>
+
+    </form>
+
+{% endif %}
+
+
+            <h4>Products</h4>
+
+            {% for item in order["items"] %}
+
+                <p>
+                    {{ item.product_name }}
+                    × {{ item.quantity }}
+                    — ₹{{ "%.2f"|format(item.subtotal) }}
+                </p>
+
+            {% endfor %}
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="no-products">
+            <h2>No orders yet</h2>
+            <p>Your orders will appear here after checkout.</p>
+
+            <a href="{{ url_for('product_list') }}">
+                Start Shopping
+            </a>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

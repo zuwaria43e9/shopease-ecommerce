@@ -1,0 +1,152 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} | ShopEase{% endblock %}
+
+{% block content %}
+
+<section class="product-details-section">
+
+    <div class="product-details-card">
+
+        <div class="product-details-image">
+            <img
+                src="{{ url_for('static', filename='images/' + product.image) }}"
+                alt="{{ product.name }}"
+            >
+        </div>
+
+        <div class="product-details-info">
+
+            <p class="product-category">
+                {{ product.category }}
+            </p>
+
+            <h1>{{ product.name }}</h1>
+
+            <h2 class="product-price">
+                &#8377;{{ "{:,.2f}".format(product.price) }}
+            </h2>
+
+            <h3>Product Description</h3>
+
+            <p>{{ product.description }}</p>
+
+            <!-- AVERAGE RATING -->
+            <div class="average-rating">
+                <h3>Customer Rating</h3>
+
+                <p>
+                    ⭐ {{ "%.1f"|format(average_rating|float) }} / 5
+                    ({{ total_reviews }} reviews)
+                </p>
+            </div>
+
+            <form
+                action="{{ url_for('add_to_cart', product_id=product.id) }}"
+                method="POST"
+            >
+                <button type="submit" class="add-cart-btn">
+                    Add to Cart
+                </button>
+            </form>
+
+            <a href="{{ url_for('product_list') }}">
+                ← Back to Products
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- CUSTOMER REVIEWS -->
+
+<section class="reviews-section">
+
+    <h2>Customer Reviews ⭐</h2>
+
+    {% if session.get('user_id') %}
+
+    <div class="review-form">
+
+        <h3>Write Your Review</h3>
+
+        <form
+            action="{{ url_for('add_review', product_id=product.id) }}"
+            method="POST"
+        >
+
+            <label>Select Rating:</label>
+
+            <select name="rating" required>
+                <option value="">Choose Rating</option>
+                <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+                <option value="4">⭐⭐⭐⭐ Very Good</option>
+                <option value="3">⭐⭐⭐ Good</option>
+                <option value="2">⭐⭐ Fair</option>
+                <option value="1">⭐ Poor</option>
+            </select>
+
+            <label>Write Your Review:</label>
+
+            <textarea
+                name="review_text"
+                placeholder="Share your experience..."
+                rows="4"
+            ></textarea>
+
+            <button type="submit" class="add-cart-btn">
+                Submit Review
+            </button>
+
+        </form>
+
+    </div>
+
+    {% else %}
+
+    <p>Please login to write a review.</p>
+
+    {% endif %}
+
+
+    <!-- DISPLAY REVIEWS -->
+
+    <div class="customer-reviews">
+
+        {% if reviews %}
+
+            {% for review in reviews %}
+
+            <div class="review-card">
+
+                <h3>{{ review.customer_name }}</h3>
+
+                <p class="review-stars">
+                    {% for star in range(review.rating) %}⭐{% endfor %}
+                </p>
+
+                <p>{{ review.review_text or "No written comment." }}</p>
+
+                <small>
+                    {{ review.created_at.strftime('%d-%m-%Y') }}
+                </small>
+
+            </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>No reviews yet. Be the first to review this product!</p>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}
